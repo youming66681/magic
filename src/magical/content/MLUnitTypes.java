@@ -44,9 +44,9 @@ import magical.content.MLFx;
 
 public class MLUnitTypes {
     public static UnitType
-            //陆
-            //一级
-            drizzle, Drizzle, drizzlingRain, ColdRain, HeavyRain, TorrentialRain,
+    //陆
+    //一级
+    drizzle, Drizzle, drizzlingRain, ColdRain, HeavyRain, TorrentialRain,
     //二级
     war, BeaconFire, War, CrusadeAgainst, ImperialArmy, UnitedFront,
     //空
@@ -6622,5 +6622,6 @@ public class MLUnitTypes {
                                 }};
                             }});
             }};
+        //SE
     }
 }
