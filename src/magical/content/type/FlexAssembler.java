@@ -397,18 +397,18 @@ public class FlexAssembler extends PayloadBlock{
             return rect;
         }
 
-        public boolean moduleFits(Block other, float ox, float oy, int rotation){
-            float baseArea = FlexAssembler.this.areaSize;
-            float len = tilesize * (baseArea + size) / 2f;
-            float spawnX = x + Geometry.d4x(this.rotation) * len;
-            float spawnY = y + Geometry.d4y(this.rotation) * len;
+        public boolean moduleFits(Block other, float ox, float oy, int rotation) {
             float dx = ox + Geometry.d4x(rotation) * (other.size / 2f + 0.5f) * tilesize;
             float dy = oy + Geometry.d4y(rotation) * (other.size / 2f + 0.5f) * tilesize;
-            if(Tile.relativeTo(ox, oy, spawnX, spawnY) != rotation){
+            Vec2 spawn = getUnitSpawn();
+            if (Tile.relativeTo(ox, oy, spawn.x, spawn.y) != rotation) {
                 return false;
             }
-            float dst = Math.max(Math.abs(dx - spawnX), Math.abs(dy - spawnY));
-            return Mathf.equal(dst, tilesize * baseArea / 2f - tilesize / 2f);
+            float dst = Math.max(Math.abs(dx - spawn.x), Math.abs(dy - spawn.y));
+            return Mathf.equal(
+                    dst,
+                    tilesize * myAreaSize / 2f - tilesize / 2f
+            );
         }
 
         public void updateModules(FlexAssemblerModule.FlexAssemblerModuleBuild build) {
