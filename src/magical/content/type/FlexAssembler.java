@@ -66,9 +66,11 @@ public class FlexAssembler extends PayloadBlock{
         ambientSoundVolume = 0.13f;
         configurable = true;
         config(Integer.class, (FlexAssemblerBuild build, Integer index) -> {
-            if(index != null){
-                build.configure(index);
-            }
+            if(index == null) return;
+            if(index != -1 && (index < 0 || index >= plans.size)) return;
+            build.lockedIndex = index;
+            build.syncArea();
+            build.progress = 0f;
         });
     }
     public void addPlan(String label, UnitType output, float time, int customArea, int requiredTier, PayloadStack... requirements){
@@ -361,18 +363,14 @@ public class FlexAssembler extends PayloadBlock{
         private int lockedIndex = NO_PLAN;
         public int myAreaSize = FlexAssembler.this.areaSize;
 
-        private AssemblerUnitPlan selectedPlan() {
-            if(lockedIndex < 0 || lockedIndex >= plans.size){
-                return null;
-            }
-            return plans.get(lockedIndex);
-        }
-
         private void syncArea() {
-            AssemblerUnitPlan selected = selectedPlan();
-            int requiredArea = selected == null ? FlexAssembler.this.areaSize :
-                    planAreaMap.getOrDefault(selected, FlexAssembler.this.areaSize);
-            myAreaSize = Math.max(FlexAssembler.this.areaSize, requiredArea);
+            AssemblerUnitPlan effective = plan();
+            if (effective != null) {
+                int requiredArea = planAreaMap.getOrDefault(effective, FlexAssembler.this.areaSize);
+                myAreaSize = Math.max(FlexAssembler.this.areaSize, requiredArea);
+            } else if (myAreaSize <= 0) {
+                myAreaSize = FlexAssembler.this.areaSize;
+            }
         }
 
         @Override
@@ -399,7 +397,7 @@ public class FlexAssembler extends PayloadBlock{
             return rect;
         }
 
-        public boolean moduleFits(Block other, float ox, float oy, int rotation) {
+        public boolean moduleFits(Block other, float ox, float oy, int rotation){
             float baseArea = FlexAssembler.this.areaSize;
             float len = tilesize * (baseArea + size) / 2f;
             float spawnX = x + Geometry.d4x(this.rotation) * len;
@@ -420,7 +418,6 @@ public class FlexAssembler extends PayloadBlock{
 
         public void removeModule(FlexAssemblerModule.FlexAssemblerModuleBuild build) {
             modules.remove(build);
-            checkTier();
         }
 
         public void checkTier() {
@@ -446,8 +443,11 @@ public class FlexAssembler extends PayloadBlock{
         }
 
         public AssemblerUnitPlan plan() {
-            AssemblerUnitPlan selected = selectedPlan();
-            if(selected == null || tierRequired.getOrDefault(selected, 0) > currentTier){
+            if (lockedIndex < 0 || lockedIndex >= plans.size) {
+                return null;
+            }
+            AssemblerUnitPlan selected = plans.get(lockedIndex);
+            if (tierRequired.getOrDefault(selected, 0) > currentTier) {
                 return null;
             }
             return selected;
@@ -570,11 +570,11 @@ public class FlexAssembler extends PayloadBlock{
 
         @Override
         public void configure(@Nullable Object value) {
-            if(!(value instanceof Integer index)) return;
-            if(index != NO_PLAN && (index < 0 || index >= plans.size)) return;
+            if (!(value instanceof Integer index)) return;
+            if (index != NO_PLAN && (index < 0 || index >= plans.size)) return;
+            if (index != NO_PLAN && tierRequired.getOrDefault(plans.get(index), 0) > currentTier) return;
             lockedIndex = index;
             syncArea();
-            progress = 0f;
         }
 
         @Override
@@ -594,7 +594,9 @@ public class FlexAssembler extends PayloadBlock{
                     progress = 0f;
                 }
                 lastTier = currentTier;
-                syncArea();
+                if (currentTier > 0) {
+                    syncArea();
+                }
             }
             if (units.size < dronesCreated && whenSyncedUnits.size > 0) {
                 whenSyncedUnits.each(id -> {
@@ -1045,7 +1047,6 @@ public class FlexAssembler extends PayloadBlock{
             syncArea();
         }
     }
-
     public static class FlexAssemblerModule extends PayloadBlock{
         public int tier = 1;
         public FlexAssemblerModule(String name){
@@ -1086,14 +1087,12 @@ public class FlexAssembler extends PayloadBlock{
         public class FlexAssemblerModuleBuild extends PayloadBlock.PayloadBlockBuild<Payload>{
             public FlexAssemblerBuild link;
             public int lastChange = -2;
-            private float linkCheckTimer;
             public void findLink(){
-                FlexAssemblerBuild newLink = getLink(team, tile.x, tile.y, rotation);
-                if(newLink == link) return;
                 FlexAssemblerBuild oldLink = link;
                 if(oldLink != null){
                     oldLink.removeModule(this);
                 }
+                FlexAssemblerBuild newLink = getLink(team, tile.x, tile.y, rotation);
                 link = newLink;
                 if(newLink != null){
                     newLink.updateModules(this);
@@ -1125,14 +1124,10 @@ public class FlexAssembler extends PayloadBlock{
                 }
                 super.onRemoved();
             }
+            @Override
             public void updateTile(){
-                linkCheckTimer += Time.delta;
-                if(lastChange != world.tileChanges || linkCheckTimer >= 30f){
+                if(lastChange != world.tileChanges){
                     lastChange = world.tileChanges;
-                    linkCheckTimer = 0f;
-                    findLink();
-                }
-                if(link != null && (!link.isAdded() || !link.moduleFits(block, x, y, rotation))){
                     findLink();
                 }
                 if(payload != null &&
