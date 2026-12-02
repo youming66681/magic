@@ -418,6 +418,7 @@ public class FlexAssembler extends PayloadBlock{
 
         public void removeModule(FlexAssemblerModule.FlexAssemblerModuleBuild build) {
             modules.remove(build);
+            checkTier();
         }
 
         public void checkTier() {
@@ -1048,6 +1049,7 @@ public class FlexAssembler extends PayloadBlock{
         }
     }
     public static class FlexAssemblerModule extends PayloadBlock{
+        private float linkCheckTimer;
         public int tier = 1;
         public FlexAssemblerModule(String name){
             super(name);
@@ -1088,11 +1090,12 @@ public class FlexAssembler extends PayloadBlock{
             public FlexAssemblerBuild link;
             public int lastChange = -2;
             public void findLink(){
+                FlexAssemblerBuild newLink = getLink(team, tile.x, tile.y, rotation);
+                if(newLink == link) return;
                 FlexAssemblerBuild oldLink = link;
                 if(oldLink != null){
                     oldLink.removeModule(this);
                 }
-                FlexAssemblerBuild newLink = getLink(team, tile.x, tile.y, rotation);
                 link = newLink;
                 if(newLink != null){
                     newLink.updateModules(this);
@@ -1124,10 +1127,14 @@ public class FlexAssembler extends PayloadBlock{
                 }
                 super.onRemoved();
             }
-            @Override
             public void updateTile(){
-                if(lastChange != world.tileChanges){
+                linkCheckTimer += Time.delta;
+                if(lastChange != world.tileChanges || linkCheckTimer >= 30f){
                     lastChange = world.tileChanges;
+                    linkCheckTimer = 0f;
+                    findLink();
+                }
+                if(link != null && (!link.isAdded() || !link.moduleFits(block, x, y, rotation))){
                     findLink();
                 }
                 if(payload != null &&
