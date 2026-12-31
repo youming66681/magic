@@ -1933,7 +1933,7 @@ public class MLUnitTypes {
                 drag = 0.02f;
                 accel = 0.06f;
                 hitSize = 88;
-                health = 960000;
+                health = 96000;
                 armor = 80;
                 engineOffset = 28;
                 engineSize = 14f;
@@ -6074,7 +6074,7 @@ public class MLUnitTypes {
         LiYao = new UnitType("LiYao") {{
             constructor = UnitTypes.flare.constructor;
             flying = true;
-            faceTarget = false;
+            faceTarget = true;
             lowAltitude = true;
             rotateMoveFirst = true;
             omniMovement = true;
@@ -6305,7 +6305,7 @@ public class MLUnitTypes {
         SkyRise = new UnitType("SkyRise") {{
                 constructor = UnitTypes.flare.constructor;
                 flying = true;
-                faceTarget = false;
+                faceTarget = true;
                 lowAltitude = true;
                 rotateMoveFirst = true;
                 omniMovement = true;

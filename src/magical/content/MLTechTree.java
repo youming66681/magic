@@ -154,14 +154,14 @@ public class MLTechTree {
                 /*幻晶*/node(MLBlocks.PhantomCrystal, Seq.with(new OnSector(MLSectorPresets.CrossIceValley)), () -> {
                             /*光降*/node(MLBlocks.LightDescends, Seq.with(new SectorComplete(MLSectorPresets.CrossIceValley)), () -> {
                                 /*雷恒*/node(MLBlocks.LeiHeng, () -> {
-                                    /*雷云*/node(MLBlocks.Thundercloud, () -> {
+                                    /*雷云*/node(MLBlocks.Thundercloud, Seq.with(new OnSector(MLSectorPresets.BlackTortoiseFortress)), () -> {
                                 /*幽影*/node(MLBlocks.Shadow, () -> {
                                 });
                                     });
                                 });
                                 /*星云*/node(MLBlocks.Nebula, Seq.with(new SectorComplete(MLSectorPresets.CrossIceValley)), () -> {
 
-                                    /*破军*/node(MLBlocks.BreakingArmy, () -> {
+                                    /*破军*/node(MLBlocks.BreakingArmy, Seq.with(new OnSector(MLSectorPresets.BlackTortoiseFortress)), () -> {
                             /*折光*/node(MLBlocks.Refraction, () -> {
 
                                 });
@@ -190,7 +190,7 @@ public class MLTechTree {
                         });
                     });
                 });
-                /*驱暗*/node(MLUnitTypes.ExpelDarkness, Seq.with(new Objectives.Research(MLBlocks.BasicManufacturingPlant)), () -> {
+                /*驱暗*/node(MLUnitTypes.ExpelDarkness, Seq.with(new Objectives.Research(MLBlocks.BasicManufacturingPlant), new SectorComplete(MLSectorPresets.BlackTortoiseFortress)), () -> {
                     /*逐光*/node(MLUnitTypes.ChasingLight, Seq.with(new Objectives.Research(MLBlocks.curvatureEvolutionPod)), () -> {
                         /*启明*/node(MLUnitTypes.Dawn, Seq.with(new Objectives.Research(MLBlocks.quantumFactory)), () -> {
 

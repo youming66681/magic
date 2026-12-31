@@ -7,7 +7,7 @@ import static mindustry.content.Planets.*;
 
 public class MLSectorPresets{
     public static SectorPreset
-            LandingZone, DeepSecludedJungle, FrozenWinterValley, CrossIceValley;
+            LandingZone, DeepSecludedJungle, FrozenWinterValley, CrossIceValley, BlackTortoiseFortress;
 
     public static void load(){
 
@@ -28,6 +28,11 @@ public class MLSectorPresets{
         }};
 
         CrossIceValley = new SectorPreset("CrossIceValley", MLPlanets.cecilia, 117){{
+            difficulty = 5;
+            captureWave = 52;
+        }};
+
+        BlackTortoiseFortress = new SectorPreset("BlackTortoiseFortress", MLPlanets.cecilia, 15){{
             difficulty = 5;
             captureWave = 52;
         }};
