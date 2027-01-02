@@ -1878,7 +1878,8 @@ public class MLUnitTypes {
                         layerOffset = 0.001f;
                         ignoreRotation = true;
                         shootCone = 360;
-                        bullet = new FlakBulletType(0, 250, "magic-十字星") {{
+                        bullet = new FlakBulletType(0, 250) {{
+                            sprite = "magic-十字星";
                             collidesAir = false;
                             collides = false;
                             maxRange = 40;
@@ -1897,7 +1898,8 @@ public class MLUnitTypes {
                             hitEffect = despawnEffect = MLFx.Explosion4;
                             hitSound = MLSounds.explosion;
                             fragBullets = 10;
-                            fragBullet = new FlakBulletType(4, 150, "magic-十字星") {{
+                            fragBullet = new FlakBulletType(4, 150) {{
+                                sprite = "magic-十字星";
                                 ignoreRotation = true;
                                 collidesAir = false;
                                 collides = false;
@@ -1950,7 +1952,8 @@ public class MLUnitTypes {
                             layerOffset = 0.001f;
                             ignoreRotation = true;
                             shootCone = 360;
-                            bullet = new FlakBulletType(0, 400, "magic-十字星") {{
+                            bullet = new FlakBulletType(0, 400) {{
+                                sprite = "magic-十字星";
                                 collidesAir = false;
                                 collides = false;
                                 maxRange = 60;
@@ -1969,7 +1972,8 @@ public class MLUnitTypes {
                                 hitEffect = despawnEffect = MLFx.Explosion5;
                                 hitSound = MLSounds.explosion;
                                 fragBullets = 12;
-                                fragBullet = new FlakBulletType(4, 300, "magic-十字星") {{
+                                fragBullet = new FlakBulletType(4, 300) {{
+                                    sprite = "magic-十字星";
                                     collidesAir = false;
                                     collides = false;
                                     width = 64;
